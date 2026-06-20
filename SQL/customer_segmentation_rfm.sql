@@ -1,213 +1,429 @@
-# 📊 Customer Segmentation & Retention Analysis using Power BI
+-- =========================================================
+-- CREATE DATABASE
+-- =========================================================
 
-## 📌 Project Overview
+CREATE DATABASE IF NOT EXISTS customer_segmentation_rfm;
+USE customer_segmentation_rfm;
 
-This project analyzes customer purchasing behavior, customer retention, and customer segmentation using **Power BI**. The dashboard helps businesses understand:
+-- =========================================================
+-- TABLE STRUCTURES
+-- =========================================================
 
-- Revenue trends
-- Customer purchase frequency
-- Customer lifetime value indicators
-- Customer retention patterns
-- RFM-based customer segmentation
-- Cohort retention analysis
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    gender VARCHAR(20),
+    age INT,
+    city VARCHAR(100),
+    state VARCHAR(100),
+    join_date DATE
+);
 
-The project demonstrates end-to-end data analysis, dashboard design, and business intelligence techniques.
+CREATE TABLE products (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    category VARCHAR(100),
+    price DECIMAL(10,2)
+);
 
----
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    product_id INT,
+    order_date DATE,
+    quantity INT,
+    FOREIGN KEY (customer_id)
+        REFERENCES customers(customer_id),
+    FOREIGN KEY (product_id)
+        REFERENCES products(product_id)
+);
 
-## 🎯 Business Objectives
+CREATE TABLE transactions (
+    transaction_id INT PRIMARY KEY,
+    order_id INT,
+    customer_id INT,
+    amount DECIMAL(12,2),
+    payment_method VARCHAR(50),
+    transaction_date DATE,
+    FOREIGN KEY (order_id)
+        REFERENCES orders(order_id),
+    FOREIGN KEY (customer_id)
+        REFERENCES customers(customer_id)
+);
 
-This project aims to answer the following business questions:
+-- =========================================================
+-- EXECUTIVE DASHBOARD QUERIES
+-- =========================================================
 
-- Who are our most valuable customers?
-- Which customers are at risk of churn?
-- How frequently do customers purchase?
-- How much revenue do top customers generate?
-- How well are customers retained over time?
-- Which customer segments require attention?
+-- Total Revenue
+SELECT
+    SUM(amount) AS Total_Revenue
+FROM transactions;
 
----
+-- Total Orders
+SELECT
+    COUNT(order_id) AS Total_Orders
+FROM orders;
 
-## 🛠️ Tech Stack
+-- Total Customers
+SELECT
+    COUNT(customer_id) AS Total_Customers
+FROM customers;
 
-| Tool | Purpose |
-|------|----------|
-| Power BI | Dashboard Development |
-| Power Query | Data Cleaning & Transformation |
-| DAX | Measures & Calculations |
-| CSV Dataset | Data Source |
-| Excel | Data Preparation |
-| Python | Data Analysis & Preprocessing |
-| SQL | Data Querying & Transformation |
+-- Active Customers
+SELECT
+    COUNT(DISTINCT customer_id) AS Active_Customers
+FROM transactions;
 
----
+-- Average Order Value
+SELECT
+    ROUND(
+        SUM(amount) /
+        COUNT(DISTINCT order_id),
+        2
+    ) AS Average_Order_Value
+FROM transactions;
 
-## 📂 Project Structure
+-- Monthly Revenue Trend
+SELECT
+    YEAR(transaction_date) AS Year,
+    MONTH(transaction_date) AS Month,
+    SUM(amount) AS Revenue
+FROM transactions
+GROUP BY
+    YEAR(transaction_date),
+    MONTH(transaction_date)
+ORDER BY
+    Year,
+    Month;
 
-```text
-Customer-Segmentation-Retention-Analysis-PowerBI/
-│
-├── Assets/
-│   ├── customers.csv
-│   ├── orders.csv
-│   ├── products.csv
-│   ├── transactions.csv
-│   ├── rfm_analysis.csv
-│   ├── cohort_retention.csv
-│   ├── churn_analysis.csv
-│   └── clv_analysis.csv
-│
-├── Documentation/
-│   └── README.md
-│
-├── PowerBI/
-│   └── Customer_Segmentation_Retention_Analysis.pbix
-│
-├── Python/
-│   ├── data_cleaning.ipynb
-│   ├── exploratory_data_analysis.ipynb
-│   ├── rfm_analysis.ipynb
-│   ├── cohort_analysis.ipynb
-│   ├── churn_analysis.ipynb
-│   ├── clv_analysis.ipynb
-│   └── dataset_generation.ipynb
-│
-├── SQL/
-│   └── customer_segmentation.sql
-│
-├── Screenshots/
-│   ├── Executive_Dashboard.png
-│   ├── RFM_Dashboard.png
-│   └── Cohort_Dashboard.png
-```
+-- Revenue by State
+SELECT
+    c.state,
+    SUM(t.amount) AS Revenue
+FROM customers c
+JOIN transactions t
+    ON c.customer_id = t.customer_id
+GROUP BY c.state
+ORDER BY Revenue DESC;
 
----
+-- Revenue by Payment Method
+SELECT
+    payment_method,
+    SUM(amount) AS Revenue
+FROM transactions
+GROUP BY payment_method
+ORDER BY Revenue DESC;
 
-# 📈 Dashboard Pages
+-- Top 10 Customers by Revenue
+SELECT
+    c.customer_id,
+    c.customer_name,
+    SUM(t.amount) AS Revenue
+FROM customers c
+JOIN transactions t
+    ON c.customer_id = t.customer_id
+GROUP BY
+    c.customer_id,
+    c.customer_name
+ORDER BY Revenue DESC
+LIMIT 10;
 
-## 1️⃣ Executive Dashboard
+-- =========================================================
+-- RFM ANALYSIS
+-- =========================================================
 
-### KPIs
-- Total Revenue
-- Total Orders
-- Active Customers
-- Average Order Value
-- Churn Analysis
-- Revenue Trends
-- Payment Analysis
+-- Recency
+SELECT
+    customer_id,
+    DATEDIFF(
+        MAX(transaction_date),
+        MIN(transaction_date)
+    ) AS Recency
+FROM transactions
+GROUP BY customer_id;
 
-### Insights
-- Tracks overall business performance.
-- Identifies revenue growth trends.
-- Monitors customer activity.
+-- Frequency
+SELECT
+    customer_id,
+    COUNT(order_id) AS Frequency
+FROM orders
+GROUP BY customer_id;
 
----
+-- Monetary
+SELECT
+    customer_id,
+    SUM(amount) AS Monetary
+FROM transactions
+GROUP BY customer_id;
 
-## 2️⃣ RFM Dashboard
+-- Complete RFM Table
+SELECT
+    t.customer_id,
 
-### RFM Metrics
-- **Recency (R):** How recently a customer made a purchase.
-- **Frequency (F):** How often a customer purchases.
-- **Monetary (M):** How much money a customer spends.
+    DATEDIFF(
+        MAX(transaction_date),
+        MIN(transaction_date)
+    ) AS Recency,
 
-### Customer Segments
-- Champions
-- Loyal Customers
-- Potential Loyalists
-- Need Attention
-- At Risk
-- Lost Customers
+    COUNT(DISTINCT o.order_id)
+        AS Frequency,
 
-### Insights
-- Identifies high-value customers.
-- Detects customers likely to churn.
-- Helps in targeted marketing campaigns.
+    SUM(t.amount)
+        AS Monetary
 
----
+FROM transactions t
+JOIN orders o
+    ON t.customer_id = o.customer_id
 
-## 3️⃣ Cohort Retention Dashboard
+GROUP BY t.customer_id
+ORDER BY Monetary DESC;
 
-### Analysis
-- Monthly Cohort Retention
-- Customer Retention Heatmap
-- Retention Trends Over Time
+-- Customer Purchase Frequency Ranking
+SELECT
+    customer_id,
+    COUNT(order_id)
+        AS Purchase_Frequency
+FROM orders
+GROUP BY customer_id
+ORDER BY Purchase_Frequency DESC;
 
-### Insights
-- Measures customer retention percentage.
-- Evaluates customer loyalty.
-- Helps improve retention strategies.
+-- Top Revenue Customers
+SELECT
+    customer_id,
+    SUM(amount)
+        AS Revenue
+FROM transactions
+GROUP BY customer_id
+ORDER BY Revenue DESC;
 
----
+-- =========================================================
+-- CUSTOMER LIFETIME VALUE (CLV)
+-- =========================================================
 
-# 📊 Key Business Metrics
+SELECT
+    customer_id,
+    COUNT(order_id)
+        AS Total_Orders,
+    SUM(amount)
+        AS Lifetime_Value
+FROM transactions
+GROUP BY customer_id
+ORDER BY Lifetime_Value DESC;
 
-- Revenue Analysis
-- Customer Segmentation
-- Churn Identification
-- Top Customer Analysis
-- Retention Analysis
-- Cohort Analysis
+-- Average Customer Lifetime Value
+SELECT
+    ROUND(
+        AVG(Lifetime_Value),
+        2
+    ) AS Avg_CLV
+FROM
+(
+    SELECT
+        customer_id,
+        SUM(amount)
+            AS Lifetime_Value
+    FROM transactions
+    GROUP BY customer_id
+) AS clv;
 
----
+-- =========================================================
+-- CHURN ANALYSIS
+-- =========================================================
 
-# 🧠 Skills Demonstrated
+-- Last Purchase Date
+SELECT
+    customer_id,
+    MAX(transaction_date)
+        AS Last_Purchase_Date
+FROM transactions
+GROUP BY customer_id;
 
-- Data Cleaning
-- Data Modeling
-- Power Query
-- DAX Measures
-- Dashboard Design
-- Business Analysis
-- Customer Analytics
-- Data Visualization
-- KPI Development
-- Cohort Analysis
-- RFM Segmentation
+-- Days Inactive
+SELECT
+    customer_id,
+    MAX(transaction_date)
+        AS Last_Purchase_Date,
 
----
+    DATEDIFF(
+        CURDATE(),
+        MAX(transaction_date)
+    ) AS Days_Inactive
 
-# 🚀 Project Outcomes
+FROM transactions
+GROUP BY customer_id;
 
-This dashboard enables businesses to:
+-- Customers At Risk of Churn
+SELECT
+    customer_id,
+    MAX(transaction_date)
+        AS Last_Purchase_Date,
 
-✅ Identify valuable customers
+    DATEDIFF(
+        CURDATE(),
+        MAX(transaction_date)
+    ) AS Days_Inactive
 
-✅ Improve customer retention
+FROM transactions
+GROUP BY customer_id
+HAVING Days_Inactive > 90;
 
-✅ Detect churn risks
+-- Churn Rate
+SELECT
+    ROUND(
+        COUNT(
+            CASE
+                WHEN DATEDIFF(
+                    CURDATE(),
+                    Last_Purchase_Date
+                ) > 90
+                THEN customer_id
+            END
+        ) * 100.0
+        /
+        COUNT(customer_id),
+        2
+    ) AS Churn_Rate
 
-✅ Increase revenue through segmentation
+FROM
+(
+    SELECT
+        customer_id,
+        MAX(transaction_date)
+            AS Last_Purchase_Date
+    FROM transactions
+    GROUP BY customer_id
+) AS churn_data;
 
-✅ Build data-driven marketing strategies
+-- =========================================================
+-- COHORT ANALYSIS
+-- =========================================================
 
----
+-- First Purchase Date
+SELECT
+    customer_id,
+    MIN(transaction_date)
+        AS First_Purchase_Date
+FROM transactions
+GROUP BY customer_id;
 
-# 📷 Dashboard Screenshots
+-- Cohort Month
+SELECT
+    customer_id,
+    DATE_FORMAT(
+        MIN(transaction_date),
+        '%Y-%m'
+    ) AS CohortMonth
+FROM transactions
+GROUP BY customer_id;
 
-## 1️⃣ Executive Dashboard
+-- Customer Retention Count
+WITH cohort AS
+(
+    SELECT
+        customer_id,
+        DATE_FORMAT(
+            MIN(transaction_date),
+            '%Y-%m'
+        ) AS CohortMonth
+    FROM transactions
+    GROUP BY customer_id
+),
 
-![Executive Dashboard](Screenshots/Executive_Dashboard.png)
+retention AS
+(
+    SELECT
+        t.customer_id,
+        c.CohortMonth,
 
----
+        TIMESTAMPDIFF(
+            MONTH,
+            STR_TO_DATE(
+                CONCAT(
+                    c.CohortMonth,
+                    '-01'
+                ),
+                '%Y-%m-%d'
+            ),
+            t.transaction_date
+        ) + 1 AS Period
 
-## 2️⃣ RFM Dashboard
+    FROM transactions t
+    JOIN cohort c
+        ON t.customer_id = c.customer_id
+)
 
-![RFM Dashboard](Screenshots/RFM_Dashboard.png)
+SELECT
+    CohortMonth,
+    Period,
+    COUNT(DISTINCT customer_id)
+        AS Customers_Retained
+FROM retention
+GROUP BY
+    CohortMonth,
+    Period
+ORDER BY
+    CohortMonth,
+    Period;
 
----
+-- Retention Rate %
+WITH cohort AS
+(
+    SELECT
+        customer_id,
+        DATE_FORMAT(
+            MIN(transaction_date),
+            '%Y-%m'
+        ) AS CohortMonth
+    FROM transactions
+    GROUP BY customer_id
+),
 
-## 3️⃣ Cohort Retention Dashboard
+retention AS
+(
+    SELECT
+        t.customer_id,
+        c.CohortMonth,
 
-![Cohort Dashboard](Screenshots/Cohort_Dashboard.png)
+        TIMESTAMPDIFF(
+            MONTH,
+            STR_TO_DATE(
+                CONCAT(
+                    c.CohortMonth,
+                    '-01'
+                ),
+                '%Y-%m-%d'
+            ),
+            t.transaction_date
+        ) + 1 AS Period
 
----
+    FROM transactions t
+    JOIN cohort c
+        ON t.customer_id = c.customer_id
+)
 
-# 👨‍💻 Author
+SELECT
+    CohortMonth,
+    Period,
 
-**Mohammed Salman**
+    ROUND(
+        COUNT(DISTINCT customer_id)
+        /
+        FIRST_VALUE(
+            COUNT(DISTINCT customer_id)
+        )
+        OVER (
+            PARTITION BY CohortMonth
+            ORDER BY Period
+        ),
+        4
+    ) AS Retention_Rate
 
-B.Tech Computer Science Engineering (CSE)
+FROM retention
+GROUP BY
+    CohortMonth,
+    Period
+ORDER BY
+    CohortMonth,
+    Period;
 
-Aspiring Data Analyst | Power BI | SQL | Python | Data Analytics | Business Intelligence
-
-💻 GitHub: https://github.com/MohammedSalman7
