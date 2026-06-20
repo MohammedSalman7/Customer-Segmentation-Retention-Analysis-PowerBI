@@ -1,0 +1,101 @@
+product_id,product_name,category,price
+1,Product_1,Home & Kitchen,2985.67
+2,Product_2,Accessories,1836.02
+3,Product_3,Sports,4375.77
+4,Product_4,Electronics,913.05
+5,Product_5,Grocery,3610.42
+6,Product_6,Beauty,4804.17
+7,Product_7,Beauty,380.92
+8,Product_8,Sports,3219.05
+9,Product_9,Sports,3702.68
+10,Product_10,Books,4164.76
+11,Product_11,Home & Kitchen,4866.04
+12,Product_12,Sports,3527.41
+13,Product_13,Grocery,761.38
+14,Product_14,Home & Kitchen,188.15
+15,Product_15,Beauty,2049.7
+16,Product_16,Home & Kitchen,3326.46
+17,Product_17,Home & Kitchen,1875.82
+18,Product_18,Books,4325.09
+19,Product_19,Sports,3711.86
+20,Product_20,Clothing,3950.1
+21,Product_21,Accessories,926.99
+22,Product_22,Home & Kitchen,945.81
+23,Product_23,Sports,142.25
+24,Product_24,Clothing,2713.09
+25,Product_25,Sports,3673.75
+26,Product_26,Accessories,923.21
+27,Product_27,Beauty,2291.39
+28,Product_28,Accessories,1024.64
+29,Product_29,Beauty,4415.98
+30,Product_30,Electronics,544.13
+31,Product_31,Home & Kitchen,3985.3
+32,Product_32,Books,4618.08
+33,Product_33,Clothing,1508.62
+34,Product_34,Home & Kitchen,3010.71
+35,Product_35,Electronics,3066.87
+36,Product_36,Accessories,2032.65
+37,Product_37,Grocery,294.81
+38,Product_38,Accessories,2052.66
+39,Product_39,Beauty,4600.95
+40,Product_40,Sports,4157.35
+41,Product_41,Electronics,4818.08
+42,Product_42,Sports,2208.51
+43,Product_43,Home & Kitchen,427.09
+44,Product_44,Beauty,3270.38
+45,Product_45,Electronics,3614.16
+46,Product_46,Clothing,344.52
+47,Product_47,Clothing,2917.11
+48,Product_48,Books,1916.6
+49,Product_49,Books,2739.84
+50,Product_50,Home & Kitchen,758.9
+51,Product_51,Beauty,4198.13
+52,Product_52,Clothing,525.53
+53,Product_53,Books,1973.38
+54,Product_54,Electronics,3504.66
+55,Product_55,Accessories,4828.94
+56,Product_56,Home & Kitchen,2360.88
+57,Product_57,Electronics,1669.82
+58,Product_58,Beauty,2061.14
+59,Product_59,Accessories,4171.67
+60,Product_60,Electronics,2422.61
+61,Product_61,Accessories,4364.51
+62,Product_62,Accessories,1478.76
+63,Product_63,Sports,150.58
+64,Product_64,Sports,1218.52
+65,Product_65,Home & Kitchen,1079.44
+66,Product_66,Accessories,541.65
+67,Product_67,Accessories,3329.27
+68,Product_68,Books,3399.15
+69,Product_69,Books,4916.89
+70,Product_70,Books,3953.85
+71,Product_71,Clothing,160.91
+72,Product_72,Beauty,1487.26
+73,Product_73,Clothing,4828.49
+74,Product_74,Beauty,772.36
+75,Product_75,Books,3605.54
+76,Product_76,Accessories,1809.93
+77,Product_77,Beauty,669.89
+78,Product_78,Books,2352.86
+79,Product_79,Grocery,2402.35
+80,Product_80,Accessories,2664.46
+81,Product_81,Grocery,4760.01
+82,Product_82,Electronics,2167.75
+83,Product_83,Books,3971.19
+84,Product_84,Beauty,982.3
+85,Product_85,Electronics,4112.07
+86,Product_86,Accessories,4063.37
+87,Product_87,Grocery,1706.19
+88,Product_88,Sports,590.43
+89,Product_89,Grocery,196.89
+90,Product_90,Clothing,4195.88
+91,Product_91,Grocery,3136.64
+92,Product_92,Books,944.93
+93,Product_93,Home & Kitchen,301.76
+94,Product_94,Home & Kitchen,1506.45
+95,Product_95,Books,2281.95
+96,Product_96,Beauty,3880.33
+97,Product_97,Clothing,3866.05
+98,Product_98,Home & Kitchen,1173.22
+99,Product_99,Sports,2199.16
+100,Product_100,Sports,4001.04
